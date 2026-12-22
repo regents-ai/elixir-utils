@@ -138,7 +138,7 @@ defmodule RegentPayments.Purchase do
   # the locked transition rechecks the immutable terms and original episode.
   defp check_before_transaction(actor, found, request) do
     if AgentAuthority.authorized?(found) or request.payment == nil or
-         DateTime.before?(found.expires_at, DateTime.utc_now()) do
+         DateTime.compare(found.expires_at, DateTime.utc_now()) != :gt do
       {:ok, nil}
     else
       verify_before_transaction(actor, found, request)
@@ -251,7 +251,7 @@ defmodule RegentPayments.Purchase do
   end
 
   defp advance(actor, found, request) do
-    if DateTime.before?(found.expires_at, DateTime.utc_now()) do
+    if DateTime.compare(found.expires_at, DateTime.utc_now()) != :gt do
       expire(actor, found)
     else
       offer_or_settle(actor, found, request)

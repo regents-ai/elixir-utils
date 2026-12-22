@@ -17,7 +17,7 @@ in a calculation — stay with a reviewer.
 | Check | Catches |
 |-------|---------|
 | `Warning.PoliciesWithoutAuthorizer` | A `policies do` block with no `Ash.Policy.Authorizer` — policies are dead code and the resource is open |
-| `Warning.AuthorizerWithoutPolicies` | An authorizer with no policies — Ash is fail-closed, so every action is forbidden |
+| `Warning.AuthorizerWithoutPolicies` | An authorizer with no policies — Ash denies every action by default unless a policy authorizes it |
 | `Warning.UnprotectedResource` | A persisted resource with neither (embedded resources are exempt) |
 | `Warning.AshCallInLoop` | `Ash.*` reads, writes or loads inside `Enum` traversals and `for` comprehensions — the Ash-shaped N+1 |
 | `Warning.ActorOnExecution` | `actor:` passed to the executing call instead of `for_read/3` or `for_action/4` |

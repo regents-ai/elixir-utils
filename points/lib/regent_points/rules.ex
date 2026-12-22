@@ -149,7 +149,7 @@ defmodule RegentPoints.Rules do
   @doc "The program period `at` falls in. Every award is earned at or after the start."
   def period_of(at) do
     start = Keyword.fetch!(config(), :starts_at)
-    div(DateTime.diff(at, start, :second), 30 * 86_400) + 1
+    Integer.floor_div(DateTime.diff(at, start, :second), 30 * 86_400) + 1
   end
 
   @doc """

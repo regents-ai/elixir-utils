@@ -229,6 +229,48 @@ defmodule RegentFormat do
   end
 
   @doc """
+  Formats a countdown to `target` from `now`, returning `:done` (default `"Ended"`)
+  once `target <= now` so callers never show future-tense text after a deadline passes.
+
+      iex> RegentFormat.countdown(~U[2026-01-05 15:00:00Z], ~U[2026-01-05 15:00:00Z])
+      "Ended"
+
+      iex> RegentFormat.countdown(~U[2026-01-05 15:00:45Z], ~U[2026-01-05 15:00:00Z])
+      "Less than a minute left"
+
+      iex> RegentFormat.countdown(~U[2026-01-05 17:15:00Z], ~U[2026-01-05 15:00:00Z])
+      "2h 15m left"
+  """
+  @spec countdown(DateTime.t(), DateTime.t(), keyword()) :: String.t()
+  def countdown(%DateTime{} = target, %DateTime{} = now, opts \\ []) do
+    done = Keyword.get(opts, :done, "Ended")
+    under_minute = Keyword.get(opts, :under_minute, "Less than a minute left")
+    suffix = Keyword.get(opts, :suffix, " left")
+    seconds = DateTime.diff(target, now, :second)
+
+    cond do
+      seconds <= 0 ->
+        done
+
+      seconds < 60 ->
+        under_minute
+
+      seconds < 3_600 ->
+        "#{div(seconds, 60)}m#{suffix}"
+
+      seconds < 86_400 ->
+        hours = div(seconds, 3_600)
+        mins = div(rem(seconds, 3_600), 60)
+        if mins == 0, do: "#{hours}h#{suffix}", else: "#{hours}h #{mins}m#{suffix}"
+
+      true ->
+        days = div(seconds, 86_400)
+        hours = div(rem(seconds, 86_400), 3_600)
+        if hours == 0, do: "#{days}d#{suffix}", else: "#{days}d #{hours}h#{suffix}"
+    end
+  end
+
+  @doc """
   Renders booleans as `"yes"`/`"no"`, with `"n/a"` for `nil`.
   """
   @spec yes_no(boolean() | nil) :: String.t()

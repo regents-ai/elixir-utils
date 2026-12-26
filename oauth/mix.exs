@@ -7,7 +7,7 @@ defmodule RegentOAuth.MixProject do
       version: "0.1.0",
       elixir: "~> 1.20",
       deps: [
-        {:boruta, "== 2.3.8"},
+        {:boruta, "~> 2.3.9"},
         # Reads an app's published identity from the address it names.
         {:regent_http, path: "../http"},
         {:plug, "~> 1.18"},
